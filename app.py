@@ -44,8 +44,9 @@ hr { border-color: var(--line) !important; margin: 1.2rem 0 !important; }
 .card-top { text-align: center; }
 .card-top .emoji { font-size: 3rem; line-height: 1.15; }
 .card-top .name { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
-.card-top .status { font-size: .85rem; font-weight: 600; color: var(--muted); }
-.card-top .status.ok { color: var(--ok); }
+.card-top .status { font-size: .85rem; font-weight: 500; color: #ABA196; }
+.card-top .status b { font-weight: 800; color: #8F5B24; }
+.card-top .status.ok { color: var(--ok); font-weight: 600; }
 .card-top .own { font-size: .82rem; font-weight: 700; color: var(--accent); }
 .bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: .35rem 0 .2rem; }
 .bar > i { display: block; height: 100%; background: var(--amber); border-radius: 99px; transition: width .4s ease; }
@@ -286,7 +287,7 @@ def guest_view():
                 else:
                     word = (it["unit"].split() or [""])[0].lower()
                     cuantos = "cuántas" if word.endswith("as") or word == "unidades" else "cuántos"
-                    status = f'<div class="status">Anota {cuantos} {esc(it["unit"])} vas a llevar</div>'
+                    status = f'<div class="status">Anota {cuantos} <b>{esc(it["unit"])}</b> vas a llevar</div>'
                 own = f'<div class="own">Llevas {fmt(m)} {esc(it["unit"])}</div>' if m > 0 else ""
                 st.markdown(
                     f'<div class="card-top"><div class="emoji">{esc(emoji_of(it))}</div>'
