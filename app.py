@@ -62,7 +62,16 @@ div[data-testid="stElementContainer"], div[data-testid="element-container"] { wi
 div[data-testid="stFormSubmitButton"] > button { min-height: 44px; border-radius: 8px; font-weight: 600; }
 input { border-radius: 8px !important; }
 div[data-baseweb="input"]:focus-within, div[data-baseweb="base-input"]:focus-within { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(97,43,8,.12); }
-div[data-testid="stNumberInput"] button { display: none; }  /* se escribe la cantidad directo */
+div[data-testid="stNumberInput"] button { display: none; }  /* Streamlit los esconde en pantallas angostas; usamos − y + propios */
+div[class*="st-key-dn_"] button, div[class*="st-key-up_"] button { min-height: 36px !important; font-size: 1.2rem !important; font-weight: 700; padding: 0 !important; }
+
+/* tarjetas de una fila con el mismo alto: nombre arriba, barra, cantidad y botón alineados abajo */
+div[data-testid="stHorizontalBlock"]:has(.card-top) { align-items: stretch !important; }
+div[data-testid="stColumn"]:has(.card-top) > div, div[data-testid="stColumn"]:has(.card-top) > div > div[data-testid="stLayoutWrapper"] { height: 100%; }
+div[class*="st-key-card_"] { height: 100%; }
+div[class*="st-key-card_"] > div:first-child, div[class*="st-key-card_"] > div:first-child div:has(.card-top) { flex: 1 1 auto; display: flex; flex-direction: column; }
+.card-top { flex: 1 1 auto; display: flex; flex-direction: column; }
+.card-top .name { flex: 1 1 auto; }
 
 /* tres columnas también en el celular */
 div[data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; gap: .6rem !important; }
@@ -155,6 +164,10 @@ def on_name_change():
 
 
 @guarded
+def bump(qk, delta):
+    st.session_state[qk] = max(0.0, float(st.session_state.get(qk) or 0) + delta)
+
+
 def save_contribution(it):
     name = clean(st.session_state.get("guest", ""))
     if not name:
@@ -262,7 +275,7 @@ def guest_view():
     for start in range(0, len(items), 3):
         cols = st.columns(3)
         for col, it in zip(cols, items[start:start + 3]):
-            with col, st.container(border=True):
+            with col, st.container(border=True, key=f"card_{it['id']}"):
                 total = totals.get(it["id"], 0.0)
                 m = mine.get(it["id"], 0.0)
                 covered = total >= it["needed"]
@@ -281,10 +294,14 @@ def guest_view():
                 qk = f"qty_{it['id']}"
                 if qk not in st.session_state:
                     st.session_state[qk] = float(m)
+                step = 1.0 if it["needed"] >= 5 else 0.5
                 st.number_input(
-                    f"Cantidad de {it['name']} ({it['unit']})", min_value=0.0, step=1.0 if it["needed"] >= 5 else 0.5,
+                    f"Cantidad de {it['name']} ({it['unit']})", min_value=0.0, step=step,
                     format="%g", key=qk, label_visibility="collapsed",
                 )
+                minus, plus = st.columns(2)
+                minus.button("−", key=f"dn_{it['id']}", on_click=bump, args=(qk, -step))
+                plus.button("+", key=f"up_{it['id']}", on_click=bump, args=(qk, step))
                 st.button("Actualizar" if m > 0 else "Me anoto", key=f"go_{it['id']}", type="primary",
                           on_click=save_contribution, args=(it,))
                 if m > 0:
