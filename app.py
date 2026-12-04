@@ -271,7 +271,7 @@ def guest_view():
                     extra = f" · sobran {fmt(total - it['needed'])}" if total > it["needed"] else ""
                     status = f'<div class="status ok">✓ Completado{extra}</div>'
                 else:
-                    status = f'<div class="status">Se necesitan {fmt(it["needed"] - total)} {esc(it["unit"])}</div>'
+                    status = ""
                 own = f'<div class="own">Llevas {fmt(m)} {esc(it["unit"])}</div>' if m > 0 else ""
                 st.markdown(
                     f'<div class="card-top"><div class="emoji">{esc(emoji_of(it))}</div>'
